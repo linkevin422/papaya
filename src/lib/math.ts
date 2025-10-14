@@ -13,10 +13,6 @@ export type FlowTotals = {
   yearly: number
 }
 
-/**
- * Convert an amount from one currency into another, using the rates map.
- * Rates map is expected to be normalized to a common base (e.g. USD = 1).
- */
 export function convertAmount(
   amount: number,
   fromCurrency: string,
@@ -27,11 +23,7 @@ export function convertAmount(
   const toRate = rates[toCurrency]
 
   if (!fromRate || !toRate) {
-    console.warn(`Missing rate for ${fromCurrency} or ${toCurrency}`, {
-      fromRate,
-      toRate,
-      rates,
-    })
+    console.warn(`Missing rate for ${fromCurrency} or ${toCurrency}`, { fromRate, toRate, rates })
     return NaN
   }
 
@@ -39,10 +31,6 @@ export function convertAmount(
   return isNaN(converted) ? 0 : converted
 }
 
-/**
- * Calculate flow for a single set of entries (e.g. an edge).
- * Handles recurring and one-off entries separately.
- */
 export function calculateFlows(
   entries: Entry[],
   masterCurrency: string,
@@ -50,13 +38,11 @@ export function calculateFlows(
 ): FlowTotals {
   const safeRates = { ...rates, [masterCurrency]: 1 }
 
-// allow single recurring entry, but require ≥2 for non-recurring
-const hasRecurring = entries.some((e) => !!e.recurring_interval);
-if (entries.length < 2 && !hasRecurring) {
-  return { daily: 0, monthly: 0, yearly: 0 };
-}
-  
-  // normalize all entries
+  const hasRecurring = entries.some((e) => !!e.recurring_interval)
+  if (entries.length < 2 && !hasRecurring) {
+    return { daily: 0, monthly: 0, yearly: 0 }
+  }
+
   const normalized = entries
     .map((e) => ({
       ...e,
@@ -64,19 +50,15 @@ if (entries.length < 2 && !hasRecurring) {
     }))
     .filter((e) => !isNaN(e.amount))
 
-  if (normalized.length === 0) {
-    return { daily: 0, monthly: 0, yearly: 0 }
-  }
+  if (normalized.length === 0) return { daily: 0, monthly: 0, yearly: 0 }
 
   let daily = 0
   let monthly = 0
   let yearly = 0
-
-  // non-recurring grouped by date
   const dateTotals: Record<string, number> = {}
 
   for (const e of normalized) {
-    const interval = e.recurring_interval?.toLowerCase().trim();
+    const interval = e.recurring_interval?.toLowerCase().trim()
     switch (interval) {
       case 'daily':
         daily += e.amount
@@ -99,27 +81,31 @@ if (entries.length < 2 && !hasRecurring) {
         break
     }
   }
-  
-  // handle non-recurring entries
-// handle non-recurring entries as historical fixed payments
-const nonRecDates = Object.keys(dateTotals)
-const nonRecValues = Object.values(dateTotals)
 
-if (nonRecValues.length > 0) {
-  // average the amounts (treat each as one monthly bill)
-  const avgMonthly = nonRecValues.reduce((a, b) => a + b, 0) / nonRecValues.length
-  
-  monthly += avgMonthly
-  daily += avgMonthly / 30
-  yearly += avgMonthly * 12
-}
+  const nonRecValues = Object.values(dateTotals)
+  const nonRecDates = Object.keys(dateTotals)
+  if (nonRecValues.length > 0) {
+    const total = nonRecValues.reduce((a, b) => a + b, 0)
+
+    // figure out time span
+    const parsedDates = nonRecDates.map((d) => new Date(d)).filter((d) => !isNaN(d.getTime()))
+    const minDate = new Date(Math.min(...parsedDates.map((d) => d.getTime())))
+    const maxDate = new Date(Math.max(...parsedDates.map((d) => d.getTime())))
+    const daysBetween = Math.max(1, (maxDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24))
+
+    // true daily / monthly / yearly based on real span
+    const avgDaily = total / daysBetween
+    const avgMonthly = avgDaily * 30
+    const avgYearly = avgDaily * 365
+
+    daily += avgDaily
+    monthly += avgMonthly
+    yearly += avgYearly
+  }
 
   return { daily, monthly, yearly }
 }
 
-/**
- * Sum up totals across multiple flows (e.g. all edges in a flow).
- */
 export function aggregateTotals(flows: FlowTotals[]): FlowTotals {
   return flows.reduce(
     (acc, f) => ({
@@ -131,9 +117,6 @@ export function aggregateTotals(flows: FlowTotals[]): FlowTotals {
   )
 }
 
-/**
- * Convenience: fetch rates once and run calculations.
- */
 export async function getFlowTotals(
   entries: Entry[],
   masterCurrency: string
