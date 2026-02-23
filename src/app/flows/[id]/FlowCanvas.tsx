@@ -51,9 +51,11 @@ export default function FlowCanvas({
 
   const decorateEdge = (e: Edge): Edge => {
     const entriesCount = (e.data as any)?.entries_count ?? 0;
+    const hasRecurring = !!(e.data as any)?.has_recurring;
+
     return {
       ...e,
-      label: entriesCount < 2 ? undefined : e.label,
+      label: entriesCount < 2 && !hasRecurring ? undefined : e.label, // ✅ keep label if recurring
       labelStyle: {
         fill: "#f5f5f5",
         fontSize: 13,

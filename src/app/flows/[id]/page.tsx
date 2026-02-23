@@ -59,9 +59,9 @@ type EdgeData = {
   monthly_flow?: number | null;
   yearly_flow?: number | null;
   entries_count?: number | null;
-  entries?: Entry[]; // ✅ add this
+  entries?: Entry[];
+  has_recurring?: boolean | null; // ✅ add this
 };
-
 const EDGE_COLOR: Record<string, string> = {
   Income: "#22c55e",
   Traffic: "#60a5fa",
@@ -229,7 +229,8 @@ export default function FlowPage() {
         };
       });
 
-      const hasRecurring = normalized.some((e) => !!e.recurring_interval);
+      const hasRecurring = normalized.some((x) => !!x.recurring_interval);
+
       const flows =
         normalized.length >= 2 || hasRecurring
           ? calculateFlows(normalized, masterCurrency, rates)
@@ -241,6 +242,7 @@ export default function FlowPage() {
         ...e,
         excluded: isExcluded,
         entries: list,
+        has_recurring: hasRecurring, // ✅ store clean boolean
         daily_flow: flowVals.daily,
         monthly_flow: flowVals.monthly,
         yearly_flow: flowVals.yearly,
@@ -413,9 +415,7 @@ export default function FlowPage() {
         e.show_amount !== false && showAmountsForViewer && !isExcluded;
 
       // show if ≥2 entries OR at least one recurring
-      const hasRecurring =
-        Array.isArray(e.entries) &&
-        e.entries.some((entry: any) => !!entry.recurring_interval);
+      const hasRecurring = !!e.has_recurring;
       const hasEnough = (e.entries_count ?? 0) >= 2 || hasRecurring;
 
       let amountText: string | null = null;
@@ -451,6 +451,7 @@ export default function FlowPage() {
           direction: dir,
           linkType: e.type,
           entries_count: e.entries_count ?? 0,
+          has_recurring: !!e.has_recurring, // ✅ add this
         },
       };
     });
