@@ -54,18 +54,35 @@ export default function Header() {
           <Link href="/about" className="text-sm opacity-80 hover:opacity-100">
             {t("about")}
           </Link>
+
           <Link
             href="/docs/flows"
             className="text-sm opacity-80 hover:opacity-100"
           >
             {t("guide")}
           </Link>
+
           <Link
             href={profile ? `/${profile.handle}` : "/login"}
             className="text-sm opacity-80 hover:opacity-100"
           >
             {t("my_papaya")}
           </Link>
+
+          <Link
+            href="/dashboard"
+            className="text-sm opacity-80 hover:opacity-100"
+          >
+            {t("dashboard")}
+          </Link>
+
+          <Link
+            href="/analytics"
+            className="text-sm opacity-80 hover:opacity-100"
+          >
+            {t("analytics")}
+          </Link>
+
           <Link
             href="/pricing"
             className="text-sm opacity-80 hover:opacity-100"
@@ -127,6 +144,7 @@ export default function Header() {
           >
             {t("about")}
           </Link>
+
           <Link
             href="/docs/flows"
             onClick={() => setMenuOpen(false)}
@@ -134,6 +152,7 @@ export default function Header() {
           >
             {t("guide")}
           </Link>
+
           <Link
             href={profile ? `/${profile.handle}` : "/login"}
             onClick={() => setMenuOpen(false)}
@@ -141,6 +160,23 @@ export default function Header() {
           >
             {t("my_papaya")}
           </Link>
+
+          <Link
+            href="/dashboard"
+            onClick={() => setMenuOpen(false)}
+            className="text-sm opacity-90"
+          >
+            {t("dashboard")}
+          </Link>
+
+          <Link
+            href="/analytics"
+            onClick={() => setMenuOpen(false)}
+            className="text-sm opacity-90"
+          >
+            {t("analytics")}
+          </Link>
+
           <Link
             href="/pricing"
             onClick={() => setMenuOpen(false)}
