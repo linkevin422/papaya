@@ -39,7 +39,7 @@ type AnalyticsRow = {
   entry_count: number;
 };
 
-type RangeKey = "30d" | "90d" | "1y" | "10y";
+type RangeKey = "1d" | "5d" | "1m" | "6m" | "ytd" | "1y" | "max";
 type SortKey = "name" | "type" | "inflow" | "outflow" | "net" | "entry_count";
 type SortDir = "asc" | "desc";
 type TabKey = "all" | "pockets";

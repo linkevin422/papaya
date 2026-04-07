@@ -8,9 +8,9 @@ export default function BillingSuccessPage({
 }: {
   searchParams: { session_id?: string }
 }) {
-  const sessionId = searchParams.session_id
+  void searchParams.session_id
 
   return (
-    <BillingSuccessClient sessionId={sessionId} />
+    <BillingSuccessClient />
   )
 }
