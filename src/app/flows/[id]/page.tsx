@@ -9,19 +9,21 @@ import EdgeModal from "@/components/EdgeModal";
 import AddNodeForm from "./AddNodeForm";
 import { MarkerType } from "reactflow";
 import { Dialog } from "@headlessui/react";
-import { Button } from "@/components/ui/button";
 import TimeframeSwitcher from "@/components/TimeframeSwitcher";
 import { useProfile } from "@/context/ProfileProvider";
 import { useLanguage } from "@/context/LanguageProvider";
 import { getLatestRates } from "@/lib/rates";
 
 import {
+  BarChart3,
   Pencil,
+  Share2,
   Wallet,
   Globe,
   Users,
   Briefcase,
   HelpCircle,
+  Plus,
 } from "lucide-react";
 import { calculateFlows, convertAmount, Entry } from "@/lib/math";
 
@@ -490,275 +492,298 @@ export default function FlowPage() {
 
   // ✅ Mobile-optimized main layout
   return (
-    <main className="relative flex justify-center w-full text-white min-h-dvh pt-14 pb-[calc(5rem+env(safe-area-inset-bottom))] bg-black overflow-y-auto">
-      <div className="w-full max-w-6xl rounded-none sm:rounded-2xl border border-white/10 bg-black/40 backdrop-blur-sm">
+    <main className="relative flex justify-center w-full text-white min-h-dvh pt-14 pb-[calc(5rem+env(safe-area-inset-bottom))] bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.06),transparent_24%),linear-gradient(180deg,rgba(255,255,255,0.03),transparent_30%)] overflow-y-auto">
+      <div className="w-full max-w-7xl">
         {/* Header */}
         <div className="sticky top-0 z-30 bg-black/50 backdrop-blur supports-[backdrop-filter]:bg-black/30">
-          <div className="mx-auto max-w-6xl px-3 sm:px-4 py-3 sm:py-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
-              <div className="min-w-0">
-                {isOwner ? (
-                  <div className="flex items-center gap-2">
-                    {editingName ? (
-                      <>
-                        <input
-                          className="rounded-md border border-white/15 bg-black/40 px-2 py-1"
-                          value={nameDraft}
-                          onChange={(e) => setNameDraft(e.target.value)}
-                        />
-                        <button
-                          onClick={saveName}
-                          className="rounded-md border border-white/15 px-2 py-1"
-                        >
-                          {t("flowpage_save")}
-                        </button>
-                        <button
-                          onClick={() => {
-                            setEditingName(false);
-                            setNameDraft(flow?.name || "");
-                          }}
-                          className="rounded-md border border-white/15 px-2 py-1"
-                        >
-                          {t("flowpage_cancel")}
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <h1 className="truncate text-2xl font-semibold">
-                          {flow?.name || "…"}
-                        </h1>
-                        <button
-                          onClick={() => setEditingName(true)}
-                          className="rounded-md p-1 text-zinc-400 hover:text-white"
-                          title={t("flowpage_rename")}
-                        >
-                          <Pencil size={16} />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                ) : (
-                  <h1 className="truncate text-2xl font-semibold">
-                    {flow?.name || "…"}
-                  </h1>
-                )}
-
-                {(!isPublicViewer || publicMode >= 2) && (
-                  <div className="mt-2 flex items-center gap-3">
-                    <span className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium">
-                      {viewMode === "daily"
-                        ? `${fmtCurrency(
-                            daily,
-                            profile?.master_currency || "USD"
-                          )} ${t("flowpage_perDay")}`
-                        : viewMode === "monthly"
-                        ? `${fmtCurrency(
-                            monthly,
-                            profile?.master_currency || "USD"
-                          )} ${t("flowpage_perMonth")}`
-                        : `${fmtCurrency(
-                            yearly,
-                            profile?.master_currency || "USD"
-                          )} ${t("flowpage_perYear")}`}
-                    </span>
-
-                    {isOwner && profile && (
-                      <select
-                        value={profile.master_currency || "USD"}
-                        onChange={async (e) => {
-                          const nextCurrency = e.target.value;
-                          await supabase
-                            .from("profiles")
-                            .update({ master_currency: nextCurrency })
-                            .eq("id", profile.id);
-                          window.location.reload();
-                        }}
-                        className="rounded-md bg-black/40 border border-white/10 px-2 py-1 text-xs text-white"
-                      >
-                        <option value="USD">USD</option>
-                        <option value="TWD">TWD</option>
-                        <option value="CAD">CAD</option>
-                        <option value="EUR">EUR</option>
-                      </select>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Right controls */}
-              <div className="flex items-center gap-3 overflow-x-auto flex-nowrap [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {isOwner && (
-                  <>
-                    <div className="flex flex-none items-center gap-2 rounded-md border border-white/15 bg-black/40 p-1">
-                      <TimeframeSwitcher
-                        viewMode={viewMode}
-                        setViewMode={setViewMode}
-                      />
-                      <div className="h-6 w-px bg-white/10" />
-                      <label className="flex items-center gap-1 text-sm px-2">
-                        <input
-                          type="checkbox"
-                          checked={showAmounts}
-                          onChange={(e) => setShowAmounts(e.target.checked)}
-                          className="accent-white"
-                        />
-                        {t("flowpage_showAmounts")}
-                      </label>
+          <div className="mx-auto max-w-7xl px-3 sm:px-4 py-3 sm:py-4">
+            <div className="rounded-[1.75rem] border border-white/10 bg-black/45 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.24)] sm:p-5">
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-4">
+                  <div className="min-w-0">
+                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-white/55">
+                        {flow?.privacy === "public"
+                          ? t("flowpage_public")
+                          : t("flowpage_private")}
+                      </span>
+                      {isOwner && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-white/45">
+                          <BarChart3 className="h-3 w-3" />
+                          {t("flowpage_workspace")}
+                        </span>
+                      )}
                     </div>
 
-                    <button
-                      onClick={() => setVisibilityOpen(true)}
-                      className="h-9 flex-none rounded-md border border-white/15 px-3 text-sm hover:bg-white/10"
-                    >
-                      {flow?.privacy === "public"
-                        ? t("flowpage_public")
-                        : t("flowpage_private")}
-                    </button>
+                    {isOwner ? (
+                      <div className="flex items-center gap-2">
+                        {editingName ? (
+                          <>
+                            <input
+                              className="rounded-xl border border-white/15 bg-black/40 px-3 py-2"
+                              value={nameDraft}
+                              onChange={(e) => setNameDraft(e.target.value)}
+                            />
+                            <button
+                              onClick={saveName}
+                              className="rounded-xl border border-white/15 px-3 py-2 text-sm"
+                            >
+                              {t("flowpage_save")}
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingName(false);
+                                setNameDraft(flow?.name || "");
+                              }}
+                              className="rounded-xl border border-white/15 px-3 py-2 text-sm"
+                            >
+                              {t("flowpage_cancel")}
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <h1 className="truncate text-3xl font-semibold tracking-tight">
+                              {flow?.name || "…"}
+                            </h1>
+                            <button
+                              onClick={() => setEditingName(true)}
+                              className="rounded-full border border-white/10 p-2 text-zinc-400 hover:bg-white/[0.05] hover:text-white"
+                              title={t("flowpage_rename")}
+                            >
+                              <Pencil size={16} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      <h1 className="truncate text-3xl font-semibold tracking-tight">
+                        {flow?.name || "…"}
+                      </h1>
+                    )}
+                  </div>
 
-                    <Dialog
-                      open={visibilityOpen}
-                      onClose={() => setVisibilityOpen(false)}
-                      className="fixed inset-0 z-50"
-                    >
-                      <div className="fixed inset-0 bg-black/70" />
-                      <div className="fixed inset-0 flex items-center justify-center p-2 sm:p-4">
-                        <Dialog.Panel className="w-full max-w-md sm:max-w-lg rounded-xl sm:rounded-2xl border border-white/10 bg-zinc-950 p-5 sm:p-6 text-white">
-                          <Dialog.Title className="mb-4 text-lg font-semibold">
-                            {t("flowpage_flowVisibility")}
-                          </Dialog.Title>
+                  {(!isPublicViewer || publicMode >= 2) && (
+                    <div className="flex flex-wrap items-stretch gap-3 rounded-[1.5rem] border border-white/10 bg-white/[0.02] p-3">
+                      <div className="inline-flex min-h-14 items-center rounded-[1.15rem] border border-white/10 bg-white/[0.04] px-5 py-3 text-base font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+                        {viewMode === "daily"
+                          ? `${fmtCurrency(
+                              daily,
+                              profile?.master_currency || "USD"
+                            )} ${t("flowpage_perDay")}`
+                          : viewMode === "monthly"
+                          ? `${fmtCurrency(
+                              monthly,
+                              profile?.master_currency || "USD"
+                            )} ${t("flowpage_perMonth")}`
+                          : `${fmtCurrency(
+                              yearly,
+                              profile?.master_currency || "USD"
+                            )} ${t("flowpage_perYear")}`}
+                      </div>
 
-                          <div className="space-y-4">
-                            <div>
-                              <label className="block text-sm mb-1">
-                                {t("flowpage_privacy")}
-                              </label>
-                              <select
-                                value={flow?.privacy || "private"}
-                                onChange={(e) =>
-                                  updatePrivacy(
-                                    e.target.value as "private" | "public"
-                                  )
-                                }
-                                className="w-full rounded-md bg-black/40 border border-white/10 px-2 py-1 text-sm outline-none"
-                              >
-                                <option value="private">
-                                  {t("flowpage_private")}
-                                </option>
-                                <option value="public">
-                                  {t("flowpage_public")}
-                                </option>
-                              </select>
-                            </div>
+                      {isOwner && profile && (
+                        <select
+                          value={profile.master_currency || "USD"}
+                          onChange={async (e) => {
+                            const nextCurrency = e.target.value;
+                            await supabase
+                              .from("profiles")
+                              .update({ master_currency: nextCurrency })
+                              .eq("id", profile.id);
+                            window.location.reload();
+                          }}
+                          className="min-h-14 rounded-[1.15rem] border border-white/10 bg-black/40 px-4 py-3 text-sm text-white"
+                        >
+                          <option value="USD">USD</option>
+                          <option value="TWD">TWD</option>
+                          <option value="CAD">CAD</option>
+                          <option value="EUR">EUR</option>
+                        </select>
+                      )}
 
-                            {flow?.privacy === "public" && (
-                              <>
+                      {isOwner && (
+                        <>
+                          <div className="min-w-0 flex-1" />
+                          <div className="flex flex-wrap items-stretch justify-start gap-3 xl:justify-end">
+                            <TimeframeSwitcher
+                              viewMode={viewMode}
+                              setViewMode={setViewMode}
+                            />
+                            <label className="inline-flex h-12 items-center gap-2 rounded-[1rem] border border-white/10 bg-black/30 px-4 text-sm text-white/80">
+                              <input
+                                type="checkbox"
+                                checked={showAmounts}
+                                onChange={(e) => setShowAmounts(e.target.checked)}
+                                className="accent-white"
+                              />
+                              {t("flowpage_showAmounts")}
+                            </label>
+                            <button
+                              onClick={() => setVisibilityOpen(true)}
+                              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[1rem] border border-white/10 bg-white/[0.03] px-5 text-sm font-medium text-white/80 transition hover:bg-white/[0.08]"
+                            >
+                              <Share2 className="h-4 w-4" />
+                              {flow?.privacy === "public"
+                                ? t("flowpage_publicSettings")
+                                : t("flowpage_privateSettings")}
+                            </button>
+
+                        <Dialog
+                          open={visibilityOpen}
+                          onClose={() => setVisibilityOpen(false)}
+                          className="fixed inset-0 z-50"
+                        >
+                          <div className="fixed inset-0 bg-black/70" />
+                          <div className="fixed inset-0 flex items-center justify-center p-2 sm:p-4">
+                            <Dialog.Panel className="w-full max-w-md sm:max-w-lg rounded-xl sm:rounded-2xl border border-white/10 bg-zinc-950 p-5 sm:p-6 text-white">
+                              <Dialog.Title className="mb-4 text-lg font-semibold">
+                                {t("flowpage_flowVisibility")}
+                              </Dialog.Title>
+
+                              <div className="space-y-4">
                                 <div>
                                   <label className="block text-sm mb-1">
-                                    {t("flowpage_publicMode")}
+                                    {t("flowpage_privacy")}
                                   </label>
                                   <select
-                                    value={flow.public_mode ?? 1}
+                                    value={flow?.privacy || "private"}
                                     onChange={(e) =>
-                                      updatePublicMode(Number(e.target.value))
+                                      updatePrivacy(
+                                        e.target.value as "private" | "public"
+                                      )
                                     }
-                                    className="w-full rounded-md bg-black/40 border border-white/10 px-2 py-1 text-sm outline-none"
+                                    className="w-full rounded-md bg-black/40 border border-white/10 px-2 py-2 text-sm outline-none"
                                   >
-                                    <option value={1}>
-                                      {t("flowpage_noEarnings")}
+                                    <option value="private">
+                                      {t("flowpage_private")}
                                     </option>
-                                    <option value={2}>
-                                      {t("flowpage_showEarnings")}
-                                    </option>
-                                    <option value={3}>
-                                      {t("flowpage_earningsDetails")}
+                                    <option value="public">
+                                      {t("flowpage_public")}
                                     </option>
                                   </select>
                                 </div>
 
-                                <div>
-                                  <label className="block text-sm mb-1">
-                                    {t("flowpage_shareLink")}
-                                  </label>
-                                  <div className="flex gap-2">
-                                    <input
-                                      readOnly
-                                      value={shareUrl}
-                                      className="h-9 flex-1 truncate rounded-md border border-white/15 bg-black/40 px-2 text-sm"
-                                    />
-                                    <button
-                                      onClick={async () => {
-                                        if (shareUrl)
-                                          await navigator.clipboard.writeText(
-                                            shareUrl
-                                          );
-                                      }}
-                                      className="h-9 flex-none rounded-md border border-white/15 px-3 text-sm hover:bg-white/10"
-                                    >
-                                      {t("flowpage_copy")}
-                                    </button>
-                                  </div>
-                                  <label className="mt-2 inline-flex items-center gap-2 text-sm">
-                                    <input
-                                      type="checkbox"
-                                      className="accent-white"
-                                      checked={shareNoAmounts}
-                                      onChange={(e) =>
-                                        setShareNoAmounts(e.target.checked)
-                                      }
-                                    />
-                                    {t("flowpage_hideAmounts")}
-                                  </label>
-                                </div>
-                              </>
-                            )}
-                          </div>
+                                {flow?.privacy === "public" && (
+                                  <>
+                                    <div>
+                                      <label className="block text-sm mb-1">
+                                        {t("flowpage_publicMode")}
+                                      </label>
+                                      <select
+                                        value={flow.public_mode ?? 1}
+                                        onChange={(e) =>
+                                          updatePublicMode(Number(e.target.value))
+                                        }
+                                        className="w-full rounded-md bg-black/40 border border-white/10 px-2 py-2 text-sm outline-none"
+                                      >
+                                        <option value={1}>
+                                          {t("flowpage_noEarnings")}
+                                        </option>
+                                        <option value={2}>
+                                          {t("flowpage_showEarnings")}
+                                        </option>
+                                        <option value={3}>
+                                          {t("flowpage_earningsDetails")}
+                                        </option>
+                                      </select>
+                                    </div>
 
-                          <div className="mt-6 flex justify-end gap-2">
+                                    <div>
+                                      <label className="block text-sm mb-1">
+                                        {t("flowpage_shareLink")}
+                                      </label>
+                                      <div className="flex flex-col gap-2 sm:flex-row">
+                                        <input
+                                          readOnly
+                                          value={shareUrl}
+                                          className="h-10 flex-1 truncate rounded-md border border-white/15 bg-black/40 px-3 text-sm"
+                                        />
+                                        <button
+                                          onClick={async () => {
+                                            if (shareUrl)
+                                              await navigator.clipboard.writeText(
+                                                shareUrl
+                                              );
+                                          }}
+                                          className="h-10 flex-none rounded-md border border-white/15 px-3 text-sm hover:bg-white/10"
+                                        >
+                                          {t("flowpage_copy")}
+                                        </button>
+                                      </div>
+                                      <label className="mt-3 inline-flex items-center gap-2 text-sm">
+                                        <input
+                                          type="checkbox"
+                                          className="accent-white"
+                                          checked={shareNoAmounts}
+                                          onChange={(e) =>
+                                            setShareNoAmounts(e.target.checked)
+                                          }
+                                        />
+                                        {t("flowpage_hideAmounts")}
+                                      </label>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+
+                              <div className="mt-6 flex justify-end gap-2">
+                                <button
+                                  onClick={() => setVisibilityOpen(false)}
+                                  className="rounded-md border border-white/15 px-3 py-2"
+                                >
+                                  {t("flowpage_close")}
+                                </button>
+                              </div>
+                            </Dialog.Panel>
+                          </div>
+                        </Dialog>
                             <button
-                              onClick={() => setVisibilityOpen(false)}
-                              className="rounded-md border border-white/15 px-3 py-1"
+                              onClick={() => setShowAddNode(true)}
+                              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[1rem] bg-white px-5 text-sm font-semibold text-black shadow-[0_10px_30px_rgba(255,255,255,0.08)] transition hover:bg-neutral-200"
+                              title={t("flowpage_addNode")}
                             >
-                              {t("flowpage_close")}
+                              <Plus className="h-4 w-4" />
+                              {t("flowpage_addNode")}
                             </button>
                           </div>
-                        </Dialog.Panel>
-                      </div>
-                    </Dialog>
-                    <Button
-                      onClick={() => setShowAddNode(true)}
-                      className="h-9 flex-none bg-emerald-600 px-3 text-sm hover:bg-emerald-700"
-                      title={t("flowpage_addNode")}
-                    >
-                      + {t("flowpage_addNode")}
-                    </Button>
-                  </>
-                )}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+              <div className="mt-4 flex items-center gap-2 text-xs text-white/40 xl:hidden">
+                <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1">
+                  {t("flowpage_mobileHint")}
+                </span>
               </div>
             </div>
           </div>
         </div>
-
+        </div>
+        
         {/* Canvas */}
-        <div className="mx-auto max-w-6xl px-4 py-4">
-          <FlowCanvas
-            flowId={flow?.id || urlParam}
-            nodes={rfNodes}
-            edges={rfEdges}
-            onNodeClick={(rfNode) => {
-              if (!canOpenDetails) return;
-              const actual = nodes.find((n) => n.id === rfNode.id);
-              if (actual) setSelectedNode(actual);
-            }}
-            onEdgeClick={(rfEdge) => {
-              if (!canOpenDetails) return;
-              const real = edges.find((e) => e.id === rfEdge.id);
-              if (real) setSelectedEdge(real);
-            }}
-            refresh={() =>
-              flow?.id ? refreshCanvas(flow.id) : Promise.resolve()
-            }
-            viewMode={viewMode}
-          />
+        <div className="mx-auto max-w-7xl px-3 sm:px-4 pb-4">
+          <div className="rounded-[1.75rem] border border-white/10 bg-black/30 p-2 sm:p-3">
+            <FlowCanvas
+              flowId={flow?.id || urlParam}
+              nodes={rfNodes}
+              edges={rfEdges}
+              onNodeClick={(rfNode) => {
+                if (!canOpenDetails) return;
+                const actual = nodes.find((n) => n.id === rfNode.id);
+                if (actual) setSelectedNode(actual);
+              }}
+              onEdgeClick={(rfEdge) => {
+                if (!canOpenDetails) return;
+                const real = edges.find((e) => e.id === rfEdge.id);
+                if (real) setSelectedEdge(real);
+              }}
+              refresh={() =>
+                flow?.id ? refreshCanvas(flow.id) : Promise.resolve()
+              }
+            />
+          </div>
         </div>
 
         {/* Add Node Modal */}

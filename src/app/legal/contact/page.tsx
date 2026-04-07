@@ -1,94 +1,56 @@
-// src/app/legal/contact/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useLanguage } from "@/context/LanguageProvider";
+
+const CONTACT_EMAIL = "peijulink@gmail.com";
 
 export default function ContactPage() {
-  const [lang, setLang] = useState<"en" | "zh">("en");
+  const { lang } = useLanguage();
+  const isEn = lang === "en";
 
   return (
-    <main className="max-w-3xl mx-auto px-6 py-12 text-gray-300">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold text-white">
-          {lang === "en" ? "Contact / Imprint" : "聯絡方式 / 出版資訊"}
-        </h1>
-        <button
-          onClick={() => setLang(lang === "en" ? "zh" : "en")}
-          className="text-sm text-gray-400 hover:text-white transition"
-        >
-          {lang === "en" ? "中文" : "EN"}
-        </button>
+    <main className="min-h-dvh bg-black text-white">
+      <div className="mx-auto max-w-4xl px-5 py-14 sm:px-6 sm:py-16">
+        <div className="rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.28)] sm:p-8">
+          <div className="mb-10 border-b border-white/10 pb-6">
+            <p className="mb-3 text-xs uppercase tracking-[0.22em] text-white/40">
+              Papaya
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              {isEn ? "Contact" : "聯絡我們"}
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/60 sm:text-base">
+              {isEn
+                ? "For product questions, account issues, privacy requests, or historical billing questions, use the contact below."
+                : "如果您有產品問題、帳號問題、隱私請求或過去帳務相關疑問，可透過以下方式聯絡。"}
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-5">
+              <p className="mb-2 text-xs uppercase tracking-[0.18em] text-white/40">
+                {isEn ? "Email" : "電子郵件"}
+              </p>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="text-lg font-medium text-white underline underline-offset-4"
+              >
+                {CONTACT_EMAIL}
+              </a>
+            </div>
+
+            <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-5">
+              <p className="mb-2 text-xs uppercase tracking-[0.18em] text-white/40">
+                {isEn ? "Operator" : "營運者"}
+              </p>
+              <p className="text-lg font-medium text-white">Link 林沛儒</p>
+              <p className="mt-2 text-sm text-white/55">
+                {isEn ? "Based in Taiwan" : "位於台灣"}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
-
-      {lang === "en" ? (
-        <>
-          <p className="mb-4">
-            If you have questions about Papaya, your account, or our policies,
-            please reach out using the details below.
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            Contact
-          </h2>
-          <p className="mb-4">
-            Email:{" "}
-            <a
-              href="mailto:r5ayxhe8e@mozmail.com"
-              className="text-blue-400 hover:underline"
-            >
-              r5ayxhe8e@mozmail.com
-            </a>
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            Imprint
-          </h2>
-          <p className="mb-4">
-            Operator: <span className="text-gray-400">Link 林沛儒</span>
-            <br />
-            Jurisdiction: <span className="text-gray-400">Taiwan</span>
-          </p>
-
-          <p className="mt-8 text-sm text-gray-500">
-            This Contact / Imprint page is provided for transparency and legal
-            compliance. Please only use the contact details above for official
-            inquiries.
-          </p>
-        </>
-      ) : (
-        <>
-          <p className="mb-4">
-            若您對 Papaya、帳號或我們的政策有任何問題，請使用以下方式聯絡我們。
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            聯絡方式
-          </h2>
-          <p className="mb-4">
-            電子郵件：{" "}
-            <a
-              href="mailto:r5ayxhe8e@mozmail.com"
-              className="text-blue-400 hover:underline"
-            >
-              r5ayxhe8e@mozmail.com
-            </a>
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            出版資訊
-          </h2>
-          <p className="mb-4">
-            營運者：<span className="text-gray-400">Link 林沛儒</span>
-            <br />
-            司法管轄：<span className="text-gray-400">台灣</span>
-          </p>
-
-          <p className="mt-8 text-sm text-gray-500">
-            本「聯絡方式 / 出版資訊」頁面依透明度與法律需求而提供。
-            請僅將以上聯絡方式用於正式查詢。
-          </p>
-        </>
-      )}
     </main>
   );
 }

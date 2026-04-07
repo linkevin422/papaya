@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase";
-import { Pencil } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, Pencil, Save, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/context/LanguageProvider";
 
 const supabase = createClient();
@@ -10,6 +11,7 @@ const supabase = createClient();
 type Profile = {
   handle: string;
   name: string;
+  email?: string;
 };
 
 export default function SettingsPage() {
@@ -45,6 +47,7 @@ export default function SettingsPage() {
         setProfile({
           handle: data.handle || "",
           name: data.name || "",
+          email: session.user.email || "",
         });
       } else if (error) {
         console.error("Profile load error:", error.message);
@@ -110,95 +113,177 @@ export default function SettingsPage() {
     return <p className="opacity-70 text-sm px-4 py-6">{t("loading")}</p>;
 
   return (
-    <div className="max-w-md space-y-6 px-4 py-6">
-      <h1 className="text-lg font-semibold">{t("settings")}</h1>
+    <div className="space-y-6">
+      <section className="rounded-[2rem] border border-white/10 bg-white/[0.03] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.22)] md:p-6">
+        <p className="text-[11px] uppercase tracking-[0.28em] text-white/35">
+          {t("settings")}
+        </p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white">
+          {t("settings_title")}
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
+          {t("settings_copy")}
+        </p>
+      </section>
 
-      {/* Name */}
-      <div>
-        <div className="flex justify-between items-center">
-          <span className="text-sm opacity-80">{t("name")}</span>
-          <button
-            onClick={() => setEditing((e) => ({ ...e, name: !e.name }))}
-            className="text-neutral-400 hover:text-neutral-200"
-          >
-            <Pencil size={14} />
-          </button>
-        </div>
-        <input
-          className="mt-1 w-full rounded-md bg-neutral-900 border border-neutral-800 px-3 py-1.5 text-sm disabled:opacity-50"
-          value={profile.name}
-          disabled={!editing.name}
-          onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
-        />
-        <p className="text-xs opacity-60 mt-1">{t("name_hint")}</p>
-      </div>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_360px]">
+        <section className="rounded-[2rem] border border-white/10 bg-white/[0.02] p-5 md:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight text-white">
+                {t("settings_profile_title")}
+              </h2>
+              <p className="mt-1 text-sm text-white/45">
+                {t("settings_profile_copy")}
+              </p>
+            </div>
 
-      {/* Handle */}
-      <div>
-        <div className="flex justify-between items-center">
-          <span className="text-sm opacity-80">{t("handle")}</span>
-          <button
-            onClick={() => setEditing((e) => ({ ...e, handle: !e.handle }))}
-            className="text-neutral-400 hover:text-neutral-200"
-          >
-            <Pencil size={14} />
-          </button>
-        </div>
-        <input
-          className="mt-1 w-full rounded-md bg-neutral-900 border border-neutral-800 px-3 py-1.5 text-sm disabled:opacity-50"
-          value={profile.handle}
-          disabled={!editing.handle}
-          onChange={(e) =>
-            setProfile((p) => ({ ...p, handle: e.target.value }))
-          }
-        />
-        <p className="text-xs opacity-60 mt-1">{t("handle_hint")}</p>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <button
-          onClick={save}
-          className="rounded-lg px-4 py-2 bg-neutral-100 text-neutral-900 text-sm"
-        >
-          {t("save")}
-        </button>
-        {msg && <span className="text-sm opacity-80">{msg}</span>}
-      </div>
-
-      <hr className="border-neutral-800" />
-
-      {/* Danger Zone */}
-      <div className="space-y-4">
-        <div>
-          <h2 className="text-sm font-semibold text-red-400">
-            {t("danger_zone")}
-          </h2>
-          {!confirmDelete ? (
             <button
-              onClick={() => setConfirmDelete(true)}
-              className="text-sm text-red-500 hover:underline"
+              onClick={save}
+              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-neutral-200"
             >
-              {t("delete_account")}
+              <Save className="h-4 w-4" />
+              {t("save")}
             </button>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm opacity-80">{t("delete_warning")}</p>
-              <div className="flex gap-3">
+          </div>
+
+          <div className="mt-6 grid gap-4">
+            <div className="rounded-3xl border border-white/10 bg-black/25 p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-sm text-white/45">{t("name")}</div>
+                  <div className="mt-1 text-lg font-medium text-white">
+                    {profile.name || "Papaya"}
+                  </div>
+                </div>
                 <button
-                  onClick={deleteAccount}
-                  className="rounded-lg px-3 py-2 text-sm bg-red-600 text-white"
+                  onClick={() => setEditing((e) => ({ ...e, name: !e.name }))}
+                  className="rounded-full border border-white/10 p-2 text-white/55 transition hover:bg-white/[0.06] hover:text-white"
                 >
-                  {t("confirm_delete")}
-                </button>
-                <button
-                  onClick={() => setConfirmDelete(false)}
-                  className="rounded-lg px-3 py-2 text-sm bg-neutral-800 text-white"
-                >
-                  {t("cancel")}
+                  <Pencil size={14} />
                 </button>
               </div>
+              <input
+                className="mt-4 w-full rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-white/20 disabled:opacity-45"
+                value={profile.name}
+                disabled={!editing.name}
+                onChange={(e) =>
+                  setProfile((p) => ({ ...p, name: e.target.value }))
+                }
+              />
             </div>
-          )}
+
+            <div className="rounded-3xl border border-white/10 bg-black/25 p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-sm text-white/45">{t("handle")}</div>
+                  <div className="mt-1 text-lg font-medium text-white">
+                    @{profile.handle || "your-handle"}
+                  </div>
+                </div>
+                <button
+                  onClick={() => setEditing((e) => ({ ...e, handle: !e.handle }))}
+                  className="rounded-full border border-white/10 p-2 text-white/55 transition hover:bg-white/[0.06] hover:text-white"
+                >
+                  <Pencil size={14} />
+                </button>
+              </div>
+              <input
+                className="mt-4 w-full rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-white/20 disabled:opacity-45"
+                value={profile.handle}
+                disabled={!editing.handle}
+                onChange={(e) =>
+                  setProfile((p) => ({ ...p, handle: e.target.value }))
+                }
+              />
+              <p className="mt-2 text-xs text-white/40">{t("handle_hint")}</p>
+            </div>
+
+            <div className="rounded-3xl border border-white/10 bg-black/25 p-4">
+              <div className="text-sm text-white/45">{t("email")}</div>
+              <div className="mt-2 text-base text-white/80">
+                {profile.email || " "}
+              </div>
+            </div>
+
+            {msg && (
+              <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/75">
+                {msg}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <div className="space-y-6">
+          <section className="rounded-[2rem] border border-white/10 bg-white/[0.02] p-5 md:p-6">
+            <h2 className="text-xl font-semibold tracking-tight text-white">
+              {t("settings_public_page_title")}
+            </h2>
+            <p className="mt-1 text-sm text-white/45">
+              {t("settings_public_page_copy")}
+            </p>
+
+            <div className="mt-5 rounded-3xl border border-white/10 bg-black/25 p-4">
+              <div className="text-xs uppercase tracking-[0.22em] text-white/35">
+                URL
+              </div>
+              <div className="mt-3 break-all text-sm text-white/72">
+                {profile.handle ? `papaya.im/${profile.handle}` : "papaya.im/your-handle"}
+              </div>
+              {profile.handle && (
+                <Link
+                  href={`/${profile.handle}`}
+                  className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-white/75 transition hover:bg-white/[0.06] hover:text-white"
+                >
+                  {t("settings_open_public_page")}
+                  <ExternalLink className="h-4 w-4" />
+                </Link>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-[2rem] border border-red-500/20 bg-red-500/[0.04] p-5 md:p-6">
+            <div className="flex items-start gap-3">
+              <div className="rounded-2xl bg-red-500/10 p-2 text-red-300">
+                <ShieldAlert className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-xl font-semibold tracking-tight text-white">
+                  {t("danger_zone")}
+                </h2>
+                <p className="mt-1 text-sm leading-6 text-white/55">
+                  {t("settings_danger_copy")}
+                </p>
+              </div>
+            </div>
+
+            {!confirmDelete ? (
+              <button
+                onClick={() => setConfirmDelete(true)}
+                className="mt-5 rounded-full border border-red-500/20 px-4 py-2 text-sm text-red-300 transition hover:bg-red-500/10"
+              >
+                {t("delete_account")}
+              </button>
+            ) : (
+              <div className="mt-5 rounded-3xl border border-red-500/20 bg-black/20 p-4">
+                <p className="text-sm text-white/75">{t("delete_warning")}</p>
+                <div className="mt-4 flex gap-3">
+                  <button
+                    onClick={deleteAccount}
+                    className="rounded-full bg-red-600 px-4 py-2 text-sm text-white"
+                  >
+                    {t("confirm_delete")}
+                  </button>
+                  <button
+                    onClick={() => setConfirmDelete(false)}
+                    className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/70 transition hover:bg-white/[0.06] hover:text-white"
+                  >
+                    {t("cancel")}
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect } from "react";
 import ReactFlow, {
   Background,
   Controls,
@@ -34,7 +34,6 @@ type Props = {
   onNodeClick: (node: { id: string }) => void;
   onEdgeClick: (edge: { id: string }) => void;
   refresh: () => void;
-  viewMode: "daily" | "monthly" | "yearly";
 };
 
 export default function FlowCanvas({
@@ -44,7 +43,6 @@ export default function FlowCanvas({
   onNodeClick,
   onEdgeClick,
   refresh,
-  viewMode,
 }: Props) {
   const { profile } = useProfile();
   const [nodesState, setNodesState, onNodesChange] = useNodesState(nodes);
@@ -144,11 +142,16 @@ export default function FlowCanvas({
         fitView
         fitViewOptions={{ padding: 0.25 }}
         defaultViewport={{ x: 0, y: 0, zoom: 1 }}
+        minZoom={0.2}
+        maxZoom={2}
         panOnScroll
         panOnDrag
         zoomOnPinch
         zoomOnScroll
-        className="touch-none sm:touch-auto"
+        preventScrolling={false}
+        selectionOnDrag={false}
+        className="touch-none"
+        style={{ touchAction: "none" }}
       >
         <MiniMap
           position="top-right"
@@ -167,9 +170,9 @@ export default function FlowCanvas({
           showInteractive={false}
           style={{ bottom: 16, left: 16 }}
           className="
-            !bg-zinc-800/80
+            !bg-zinc-900/88
             !border !border-white/10
-            !rounded-lg
+            !rounded-2xl
             !shadow-lg
             !p-1
             [&_button]:!bg-transparent

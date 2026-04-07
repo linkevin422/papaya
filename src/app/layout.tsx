@@ -12,7 +12,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="zh-TW">
       <head>
         <title>Papaya</title>
         <meta name="description" content="Papaya Project" />

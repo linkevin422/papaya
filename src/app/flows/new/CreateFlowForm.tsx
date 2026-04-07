@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { MAX_FLOWS } from '@/lib/limits'
 
 export default function CreateFlowForm() {
   const [name, setName] = useState('')
@@ -20,6 +21,24 @@ export default function CreateFlowForm() {
     if (userError || !user) {
       setLoading(false)
       alert('Not logged in')
+      return
+    }
+
+    const { count, error: countError } = await supabase
+      .from('flows')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+
+    if (countError) {
+      setLoading(false)
+      alert(countError.message)
+      return
+    }
+
+    if ((count ?? 0) >= MAX_FLOWS) {
+      setLoading(false)
+      alert(`You can create up to ${MAX_FLOWS} flows for now.`)
+      router.push('/dashboard')
       return
     }
 

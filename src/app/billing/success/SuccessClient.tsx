@@ -1,41 +1,46 @@
-// src/app/billing/success/success-client.tsx
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import Link from "next/link";
+import { CheckCircle2, ArrowRight } from "lucide-react";
+import { useLanguage } from "@/context/LanguageProvider";
 
-export default function BillingSuccessClient({ sessionId }: { sessionId?: string }) {
-  const router = useRouter()
-  const [msg, setMsg] = useState('Finalizing…')
-
-  useEffect(() => {
-    if (!sessionId) {
-      setMsg('Missing session ID ❌')
-      return
-    }
-
-    ;(async () => {
-      try {
-        setMsg('Activating your Pro plan…')
-        const res = await fetch(`/api/billing/sync?session_id=${encodeURIComponent(sessionId)}`, {
-          method: 'GET',
-          credentials: 'include',
-        })
-        const json = await res.json()
-        if (!res.ok || !json.ok) throw new Error(json.error || 'sync failed')
-        setMsg('Pro activated. Redirecting…')
-        setTimeout(() => router.push('/pricing'), 600)
-      } catch (e) {
-        console.error(e)
-        setMsg('Activation failed. Try refresh.')
-      }
-    })()
-  }, [sessionId, router])
+export default function BillingSuccessClient() {
+  const { lang } = useLanguage();
+  const isEn = lang === "en";
 
   return (
-    <div className="mx-auto max-w-lg p-6">
-      <h1 className="text-2xl font-semibold">Payment successful ✅</h1>
-      <p className="mt-2 text-sm text-neutral-400">{msg}</p>
-    </div>
-  )
+    <main className="min-h-[calc(100dvh-4.5rem)] bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.06),transparent_24%),linear-gradient(180deg,rgba(255,255,255,0.03),transparent_30%)]">
+      <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-3xl items-center justify-center px-4 py-10 md:px-6">
+        <section className="w-full rounded-[2rem] border border-white/10 bg-white/[0.03] p-8 text-center shadow-[0_24px_80px_rgba(0,0,0,0.28)]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-300">
+            <CheckCircle2 className="h-7 w-7" />
+          </div>
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-white">
+            {isEn ? "Billing status updated." : "付款狀態頁已更新。"}
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-white/58 md:text-base">
+            {isEn
+              ? "Papaya is not currently using an active public billing flow. If you were sent here from an older link, you can continue back into the app."
+              : "Papaya 目前未使用公開付款流程。如果你是從舊連結來到這裡，可以直接回到 app 繼續使用。"}
+          </p>
+
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-neutral-200"
+            >
+              {isEn ? "Go to dashboard" : "前往控制台"}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/legal/refund"
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-3 text-sm text-white/75 transition hover:bg-white/[0.06] hover:text-white"
+            >
+              {isEn ? "Billing status" : "付款狀態"}
+            </Link>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }

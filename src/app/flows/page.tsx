@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useProfile } from '@/context/ProfileProvider'
-import UpgradeModal from '@/components/UpgradeModal'
+import { MAX_FLOWS } from '@/lib/limits'
 
 type Flow = {
   id: string
@@ -16,19 +16,12 @@ type Flow = {
 export default function FlowsPage() {
   const supabase = createClient()
   const router = useRouter()
-  const { profile, loading: profileLoading } = useProfile()
+  const { loading: profileLoading } = useProfile()
 
   const [flows, setFlows] = useState<Flow[]>([])
   const [loading, setLoading] = useState(true)
-  const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [creating, setCreating] = useState(false)
-
-  const flowLimit = useMemo(() => {
-    const level = profile?.subscription_level ?? 'basic'
-    return level === 'pro' ? 10 : 1
-  }, [profile?.subscription_level])
-
-  const atLimit = flows.length >= flowLimit
+  const atLimit = flows.length >= MAX_FLOWS
 
   useEffect(() => {
     const load = async () => {
@@ -61,16 +54,24 @@ export default function FlowsPage() {
   }, [profileLoading])
 
   const handleCreate = async () => {
-    if (atLimit) {
-      setUpgradeOpen(true)
-      return
-    }
+    if (atLimit) return
 
     try {
       setCreating(true)
       const { data: sessionData } = await supabase.auth.getSession()
       const session = sessionData.session
       if (!session) return
+
+      const { count, error: countError } = await supabase
+        .from('flows')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', session.user.id)
+
+      if (countError) throw countError
+      if ((count ?? 0) >= MAX_FLOWS) {
+        alert(`You can create up to ${MAX_FLOWS} flows for now.`)
+        return
+      }
 
       // Generate a friendly default name
       const base = 'Untitled Flow'
@@ -104,9 +105,7 @@ export default function FlowsPage() {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Your Flows</h1>
         <div className="text-sm text-neutral-400">
-          {profile?.subscription_level
-            ? `Plan: ${profile.subscription_level} • ${flows.length}/${flowLimit}`
-            : ' '}
+          {`${flows.length}/${MAX_FLOWS} flows`}
         </div>
       </div>
 
@@ -130,13 +129,13 @@ export default function FlowsPage() {
                 ? 'border-neutral-800 text-neutral-600 cursor-not-allowed'
                 : 'border-neutral-700 hover:border-neutral-500 hover:bg-neutral-900'
             }`}
-            title={atLimit ? 'Upgrade to create more flows' : 'Create a new flow'}
+            title={atLimit ? `Maximum ${MAX_FLOWS} flows reached` : 'Create a new flow'}
           >
             <div className="text-center">
               <div className="text-lg">+ New Flow</div>
               <div className="text-xs text-neutral-400">
                 {atLimit
-                  ? 'Basic supports 1 flow. Upgrade for more.'
+                  ? `You can create up to ${MAX_FLOWS} flows for now.`
                   : creating
                   ? 'Creating...'
                   : 'Create a new flow'}
@@ -160,7 +159,6 @@ export default function FlowsPage() {
         </div>
       )}
 
-      <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
     </div>
   )
 }

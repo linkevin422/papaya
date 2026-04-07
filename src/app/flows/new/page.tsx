@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useProfile } from '@/context/ProfileProvider'
 import { createClient } from '@/lib/supabase'
+import { MAX_FLOWS } from '@/lib/limits'
 import CreateFlowForm from './CreateFlowForm'
 
 export default function NewFlowPage() {
@@ -26,11 +27,8 @@ export default function NewFlowPage() {
 
   useEffect(() => {
     if (flowCount !== null && profile) {
-      if (profile.subscription_level === 'basic' && flowCount > 0) {
-        router.replace('/pricing')
-      }
-      if (profile.subscription_level === 'pro' && flowCount >= 10) {
-        router.replace('/pricing')
+      if (flowCount >= MAX_FLOWS) {
+        router.replace('/dashboard')
       }
     }
   }, [flowCount, profile, router])

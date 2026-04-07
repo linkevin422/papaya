@@ -17,7 +17,6 @@ type Profile = {
   handle: string;
   name: string;
   description: string | null;
-  subscription_level?: string | null; // 👈 add this
 };
 type Flow = {
   id: string;
@@ -63,7 +62,7 @@ export default function PublicProfilePage() {
         // profile by handle
         const { data: p } = await supabase
           .from("profiles")
-          .select("id, handle, name, description, subscription_level") // 👈 fetch sub level
+          .select("id, handle, name, description")
           .eq("handle", id)
           .single();
 
@@ -148,11 +147,6 @@ export default function PublicProfilePage() {
       <header className="text-center">
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight flex items-center justify-center gap-3">
           {profile.name}
-          {profile.subscription_level === "pro" && (
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-amber-400 to-yellow-500 text-black shadow-sm">
-              PRO
-            </span>
-          )}
         </h1>
         <p className="mt-1 text-neutral-400">@{profile.handle}</p>
         {/* Description / Quote */}

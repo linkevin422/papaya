@@ -19,6 +19,8 @@ export function convertAmount(
   toCurrency: string,
   rates: Record<string, number>
 ): number {
+  if (fromCurrency === toCurrency) return amount
+
   const fromRate = rates[fromCurrency]
   const toRate = rates[toCurrency]
 

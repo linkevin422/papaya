@@ -32,7 +32,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
 );
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Locale>("en");
+  const [lang, setLangState] = useState<Locale>("zh_tw");
 
   // hydrate from localStorage on mount
   useEffect(() => {
@@ -41,6 +41,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       setLangState(stored);
     }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang === "zh_tw" ? "zh-TW" : "en";
+  }, [lang]);
 
   // wrapper to set both state and storage
   const setLang = (newLang: Locale) => {

@@ -1,142 +1,85 @@
-// src/app/legal/refund/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useLanguage } from "@/context/LanguageProvider";
+
+const CONTACT_EMAIL = "peijulink@gmail.com";
 
 export default function RefundPage() {
-  const [lang, setLang] = useState<"en" | "zh">("en");
+  const { lang } = useLanguage();
+  const isEn = lang === "en";
 
   return (
-    <main className="max-w-3xl mx-auto px-6 py-12 text-gray-300">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold text-white">
-          {lang === "en" ? "Refund & Cancellation Policy" : "退款與取消政策"}
-        </h1>
-        <button
-          onClick={() => setLang(lang === "en" ? "zh" : "en")}
-          className="text-sm text-gray-400 hover:text-white transition"
-        >
-          {lang === "en" ? "中文" : "EN"}
-        </button>
+    <main className="min-h-dvh bg-black text-white">
+      <div className="mx-auto max-w-4xl px-5 py-14 sm:px-6 sm:py-16">
+        <div className="rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.28)] sm:p-8">
+          <div className="mb-10 border-b border-white/10 pb-6">
+            <p className="mb-3 text-xs uppercase tracking-[0.22em] text-white/40">
+              Papaya
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              {isEn ? "Billing Status" : "付款狀態"}
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/60 sm:text-base">
+              {isEn
+                ? "A quick note on the current state of payments, subscriptions, and any historical billing questions."
+                : "說明目前 Papaya 的付款、訂閱狀態，以及若有過去帳務問題時該如何聯絡。"}
+            </p>
+          </div>
+
+          <div className="space-y-8 text-sm leading-7 text-white/70 sm:text-base">
+            <section>
+              <h2 className="mb-2 text-xl font-semibold text-white">
+                {isEn ? "1. Current product status" : "1. 目前產品狀態"}
+              </h2>
+              <p>
+                {isEn
+                  ? "Papaya is currently operating without active public checkout or subscription flows in the main product experience."
+                  : "Papaya 目前在主要產品體驗中未啟用公開的付款結帳或訂閱流程。"}
+              </p>
+            </section>
+
+            <section>
+              <h2 className="mb-2 text-xl font-semibold text-white">
+                {isEn ? "2. New charges" : "2. 新收費"}
+              </h2>
+              <p>
+                {isEn
+                  ? "At this time, users should not expect new recurring charges through the current public app surface. If paid plans return later, we will publish the applicable pricing and billing terms first."
+                  : "以目前的公開產品版本來說，使用者不應預期會產生新的循環收費。若未來重新推出付費方案，我們會先公開相應的價格與帳務條款。"}
+              </p>
+            </section>
+
+            <section>
+              <h2 className="mb-2 text-xl font-semibold text-white">
+                {isEn ? "3. Refunds and old billing questions" : "3. 退款與舊帳務問題"}
+              </h2>
+              <p>
+                {isEn
+                  ? "If you have a question about a past charge, a test transaction, or any billing issue from an earlier version of Papaya, please contact us directly and include as much context as possible."
+                  : "如果您對 Papaya 較早版本中的付款、測試交易或任何舊帳務紀錄有疑問，請直接與我們聯絡，並盡量提供完整背景資訊。"}
+              </p>
+            </section>
+
+            <section>
+              <h2 className="mb-2 text-xl font-semibold text-white">
+                {isEn ? "4. Contact" : "4. 聯絡方式"}
+              </h2>
+              <p>
+                {isEn ? "Please email " : "請來信至 "}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="text-white underline underline-offset-4"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+                {isEn
+                  ? " for any billing-related question."
+                  : " 以處理與付款或帳務相關的問題。"}
+              </p>
+            </section>
+          </div>
+        </div>
       </div>
-
-      {lang === "en" ? (
-        <>
-          <p className="mb-4">
-            This policy explains how refunds and cancellations work for Papaya
-            subscriptions. By subscribing, you agree to the terms below.
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            1. Subscriptions
-          </h2>
-          <p className="mb-4">
-            Papaya operates on a recurring subscription model, billed through
-            Stripe. Your subscription will automatically renew unless canceled
-            before the next billing cycle.
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            2. Cancellations
-          </h2>
-          <p className="mb-4">
-            You may cancel your subscription at any time from your account
-            settings. Cancellations take effect at the end of the current
-            billing period. We do not issue pro-rated refunds for unused time.
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            3. Refunds
-          </h2>
-          <p className="mb-4">
-            All subscription payments are non-refundable except where required
-            by law or at our discretion (e.g., duplicate charges, confirmed
-            technical errors).
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            4. Trials
-          </h2>
-          <p className="mb-4">
-            If Papaya offers a free trial, you will not be charged until the
-            trial ends. To avoid charges, cancel before the trial period
-            finishes.
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            5. Updates
-          </h2>
-          <p className="mb-4">
-            We may update this policy at any time. The updated version will
-            apply to future billing cycles.
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            6. Contact
-          </h2>
-          <p className="mb-4">
-            For billing or refund questions, email us at{" "}
-            <a href="mailto:r5ayxhe8e@mozmail.com" className="underline">
-              r5ayxhe8e@mozmail.com
-            </a>
-            .
-          </p>
-        </>
-      ) : (
-        <>
-          <p className="mb-4">
-            本政策說明 Papaya 訂閱的退款與取消方式。訂閱即表示您同意以下條款。
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            1. 訂閱
-          </h2>
-          <p className="mb-4">
-            Papaya 採用循環訂閱制，透過 Stripe 收費。
-            除非您在下個計費週期前取消，否則訂閱將自動續訂。
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            2. 取消
-          </h2>
-          <p className="mb-4">
-            您可以隨時在帳號設定中取消訂閱。取消將於目前計費週期結束時生效。
-            未使用的時間不會提供部分退款。
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            3. 退款
-          </h2>
-          <p className="mb-4">
-            所有訂閱付款概不退還，除非法律要求或我們自行判斷（例如重複扣款、經證實的技術錯誤）。
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            4. 試用
-          </h2>
-          <p className="mb-4">
-            若 Papaya 提供免費試用，試用結束前不會收費。
-            若要避免收費，您必須在試用期結束前取消。
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            5. 政策更新
-          </h2>
-          <p className="mb-4">
-            我們可能隨時更新本政策。更新後的版本將適用於未來的計費週期。
-          </p>
-
-          <h2 className="text-xl font-semibold text-white mt-8 mb-3">
-            6. 聯絡方式
-          </h2>
-          <p className="mb-4">
-            若有帳單或退款相關問題，請聯絡：
-            <a href="mailto:r5ayxhe8e@mozmail.com" className="underline ml-1">
-              r5ayxhe8e@mozmail.com
-            </a>
-          </p>
-        </>
-      )}
     </main>
   );
 }

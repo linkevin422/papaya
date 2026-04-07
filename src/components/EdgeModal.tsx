@@ -5,7 +5,6 @@ import {
   useEffect,
   useMemo,
   useState,
-  type ReactNode,
 } from "react";
 import { Dialog } from "@headlessui/react";
 import { Button } from "@/components/ui/button";
@@ -46,26 +45,10 @@ type Entry = {
   recurring_interval?: "daily" | "monthly" | "yearly" | null; // ✅ new
 };
 
-type EdgeRecurring = {
-  edge_id: string;
-  daily_flow: number | null;
-  monthly_flow: number | null;
-  yearly_flow: number | null;
-  entries_count: number;
-};
-
 const supabase = createClient();
 
 function cx(...cls: Array<string | false | null | undefined>) {
   return cls.filter(Boolean).join(" ");
-}
-
-function Badge({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center rounded-full border border-white/10 bg-zinc-800 px-2.5 py-1 text-xs text-white/80">
-      {children}
-    </span>
-  );
 }
 
 export default function EdgeModal({
@@ -88,10 +71,6 @@ export default function EdgeModal({
   const [type, setType] = useState<"Income" | "Traffic" | "Fuel">(
     (edge.type as any) || "Traffic"
   );
-  const [dir, setDir] = useState<"a->b" | "b->a" | "both" | "none">(
-    (edge.direction as any) || "a->b"
-  );
-  const [label, setLabel] = useState<string>(edge.label || "");
   const [showAmount, setShowAmount] = useState<boolean>(
     edge.show_amount ?? true
   );
@@ -100,7 +79,6 @@ export default function EdgeModal({
   // entries
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loadingEntries, setLoadingEntries] = useState(false);
-  const [loadingRecurring, setLoadingRecurring] = useState(false);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [sortAsc, setSortAsc] = useState(false);
@@ -111,8 +89,6 @@ export default function EdgeModal({
   const [confirmingSwitchType, setConfirmingSwitchType] = useState<
     null | "Income" | "Traffic" | "Fuel"
   >(null);
-
-  const [recurring, setRecurring] = useState<EdgeRecurring | null>(null);
 
   // new entry inputs
   const [newAmount, setNewAmount] = useState<string>("");
@@ -140,9 +116,6 @@ export default function EdgeModal({
 
   const nameOf = (id: string) =>
     nodes.find((n) => n.id === id)?.name || t("edgemodal_unknown");
-  const aName = useMemo(() => nameOf(edge.source_id), [edge.source_id, nodes]);
-  const bName = useMemo(() => nameOf(edge.target_id), [edge.target_id, nodes]);
-
   const hasEntries = entries.length > 0;
 
   // ----- helpers -----
@@ -202,8 +175,6 @@ export default function EdgeModal({
     const r = effectiveRates();
     if (Object.keys(r).length === 0) return;
 
-    setLoadingRecurring(true);
-
     const { data } = await supabase
       .from("edge_entries")
       .select(
@@ -233,8 +204,6 @@ export default function EdgeModal({
       const totals = calculateFlows(normalized, masterCurrency, r);
       setFlows(totals);
     }
-
-    setLoadingRecurring(false);
   }, [edge.id, masterCurrency, effectiveRates]);
   // open → load entries; once entries + rates + masterCurrency are all ready → compute flows
   useEffect(() => {
@@ -410,12 +379,12 @@ export default function EdgeModal({
   "
         >
           {/* Header */}
-          <div className="flex items-start justify-between p-6 border-b border-white/10">
+          <div className="flex flex-col gap-4 p-4 sm:p-6 border-b border-white/10 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <Dialog.Title className="text-xl font-semibold tracking-tight truncate">
                 {t("edgemodal_edit_link")}
               </Dialog.Title>
-              <div className="text-sm text-white/70 flex items-center gap-2">
+              <div className="mt-2 flex flex-col gap-2 text-sm text-white/70 sm:flex-row sm:items-center">
                 <select
                   value={localEdge.source_id}
                   onChange={async (e) => {
@@ -427,7 +396,7 @@ export default function EdgeModal({
                       .eq("id", edge.id);
                     refresh();
                   }}
-                  className="bg-transparent font-medium border-none outline-none"
+                  className="min-w-0 rounded-xl border border-white/10 bg-black/25 px-3 py-2 font-medium outline-none"
                 >
                   {nodes.map((n) => (
                     <option key={n.id} value={n.id} className="bg-zinc-900">
@@ -436,7 +405,7 @@ export default function EdgeModal({
                   ))}
                 </select>
 
-                <span className="mx-1 text-white/50">→</span>
+                <span className="mx-1 hidden text-white/50 sm:inline">→</span>
 
                 <select
                   value={localEdge.target_id}
@@ -449,7 +418,7 @@ export default function EdgeModal({
                       .eq("id", edge.id);
                     refresh();
                   }}
-                  className="bg-transparent font-medium border-none outline-none"
+                  className="min-w-0 rounded-xl border border-white/10 bg-black/25 px-3 py-2 font-medium outline-none"
                 >
                   {nodes.map((n) => (
                     <option key={n.id} value={n.id} className="bg-zinc-900">
@@ -461,7 +430,7 @@ export default function EdgeModal({
             </div>
 
             {/* Quick actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <select
                 value={type}
                 onChange={(e) => {
@@ -469,7 +438,7 @@ export default function EdgeModal({
                   if (next === type) return;
                   setConfirmingSwitchType(next);
                 }}
-                className="h-9 rounded-md bg-black/40 border border-white/15 px-2 text-sm"
+                className="h-10 rounded-xl bg-black/40 border border-white/15 px-3 text-sm"
                 title={t("edgemodal_switch_type")}
               >
                 <option value="Income">{t("edgemodal_income")}</option>
@@ -479,7 +448,7 @@ export default function EdgeModal({
 
               <button
                 onClick={() => setConfirmingDeleteEdge(true)}
-                className="h-9 rounded-md border border-red-500/30 px-3 text-sm text-red-300 hover:bg-red-500/10"
+                className="h-10 rounded-xl border border-red-500/30 px-3 text-sm text-red-300 hover:bg-red-500/10"
                 title={t("edgemodal_delete_link_title")}
               >
                 {t("edgemodal_delete_link")}
@@ -491,7 +460,7 @@ export default function EdgeModal({
           <div className="p-4 sm:p-6 space-y-6 max-h-[70vh] overflow-y-auto overflow-x-hidden rounded-b-xl bg-black/20 backdrop-blur-md scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {/* Top meta row */}
             {type !== "Traffic" && (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-black/20 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <label className="inline-flex items-center gap-2 text-xs">
                   <input
                     type="checkbox"
@@ -508,8 +477,7 @@ export default function EdgeModal({
                   />
                   {t("edgemodal_exclude_from_totals")}
                 </label>
-
-                <label className="ml-auto inline-flex items-center gap-2 text-xs">
+                <label className="inline-flex items-center gap-2 text-xs">
                   <input
                     type="checkbox"
                     checked={showAmount}
@@ -541,101 +509,91 @@ export default function EdgeModal({
             ) : (
               <div className="space-y-4">
                 {/* Add entry row */}
-                <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr_1fr_auto] gap-2 sm:gap-3">
-                  <Input
-                    type="date"
-                    value={newDate}
-                    onChange={(e) => setNewDate(e.target.value)}
-                    className="h-10"
-                  />
-                  <div className="flex gap-2">
+                <div className="rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4 space-y-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[160px_minmax(0,1fr)]">
                     <Input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder={t("edgemodal_amount")}
-                      value={newAmount}
-                      onChange={(e) => {
-                        let val = e.target.value;
+                      type="date"
+                      value={newDate}
+                      onChange={(e) => setNewDate(e.target.value)}
+                      className="h-11 rounded-xl border-white/10 bg-zinc-900"
+                    />
+                    <div className="flex gap-2">
+                      <Input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder={t("edgemodal_amount")}
+                        value={newAmount}
+                        onChange={(e) => {
+                          let val = e.target.value;
 
-                        if (!/^\d*\.?\d*$/.test(val)) return;
-                        if (
-                          val.startsWith("0") &&
-                          !val.startsWith("0.") &&
-                          val !== ""
-                        ) {
+                          if (!/^\d*\.?\d*$/.test(val)) return;
+                          if (
+                            val.startsWith("0") &&
+                            !val.startsWith("0.") &&
+                            val !== ""
+                          ) {
                           val = String(parseFloat(val));
                         }
                         if (val.includes(".")) {
-                          const [intPart, decPart] = val.split(".");
+                          const [, decPart] = val.split(".");
                           if (decPart.length > 2) return;
                         }
-                        const num = parseFloat(val);
-                        if (!isNaN(num) && num > 100_000_000) return;
-                        setNewAmount(val);
-                      }}
-                      onBlur={() => {
-                        if (newAmount === "") return;
-                        const num = parseFloat(newAmount);
-                        if (isNaN(num) || num === 0) {
-                          setNewAmount("");
-                          return;
-                        }
-                        setNewAmount(num.toFixed(2));
-                      }}
-                      className="h-10 flex-1"
-                    />
+                          const num = parseFloat(val);
+                          if (!isNaN(num) && num > 100_000_000) return;
+                          setNewAmount(val);
+                        }}
+                        onBlur={() => {
+                          if (newAmount === "") return;
+                          const num = parseFloat(newAmount);
+                          if (isNaN(num) || num === 0) {
+                            setNewAmount("");
+                            return;
+                          }
+                          setNewAmount(num.toFixed(2));
+                        }}
+                        className="h-11 flex-1 rounded-xl border-white/10 bg-zinc-900"
+                      />
 
-                    {(() => {
-                      const baseCurrencies: string[] = [
-                        "TWD",
-                        "USD",
-                        "EUR",
-                        "JPY",
-                        "CAD",
-                        "GBP",
-                      ];
-                      const currencies = [masterCurrency, ...baseCurrencies];
-                      const uniqueCurrencies: string[] = Array.from(
-                        new Set(currencies)
-                      );
+                      {(() => {
+                        const baseCurrencies: string[] = [
+                          "TWD",
+                          "USD",
+                          "EUR",
+                          "JPY",
+                          "CAD",
+                          "GBP",
+                        ];
+                        const currencies = [masterCurrency, ...baseCurrencies];
+                        const uniqueCurrencies: string[] = Array.from(
+                          new Set(currencies)
+                        );
 
-                      return (
-                        <select
-                          value={newCurrency}
-                          onChange={(e) => setNewCurrency(e.target.value)}
-                          className="rounded-lg bg-zinc-900 border border-white/10 px-2 text-sm text-white"
-                        >
-                          {uniqueCurrencies.map((cur: string) => (
-                            <option key={cur} value={cur}>
-                              {cur}
-                            </option>
-                          ))}
-                        </select>
-                      );
-                    })()}
+                        return (
+                          <select
+                            value={newCurrency}
+                            onChange={(e) => setNewCurrency(e.target.value)}
+                            className="rounded-xl bg-zinc-900 border border-white/10 px-3 text-sm text-white"
+                          >
+                            {uniqueCurrencies.map((cur: string) => (
+                              <option key={cur} value={cur}>
+                                {cur}
+                              </option>
+                            ))}
+                          </select>
+                        );
+                      })()}
+                    </div>
                   </div>
+
                   <Input
                     placeholder={t("edgemodal_note_optional")}
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
-                    className="h-10"
+                    className="h-11 rounded-xl border-white/10 bg-zinc-900"
                   />
-                  <button
-                    onClick={addEntry}
-                    disabled={
-                      !newDate || !newAmount || Number.isNaN(Number(newAmount))
-                    }
-                    className={cx(
-                      "h-10 rounded-lg px-3 inline-flex items-center gap-2 border transition",
-                      "border-white/20 text-white/90 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed"
-                    )}
-                  >
-                    <PlusCircle className="h-4 w-4" />
-                    {t("edgemodal_add")}
-                  </button>
 
-                  {/* Recurring toggle */}
-                  <div className="flex items-center gap-2 text-xs">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-white/75">
                     <input
                       type="checkbox"
                       checked={isRecurring}
@@ -666,11 +624,26 @@ export default function EdgeModal({
                       <span>{t("edgemodal_make_recurring")}</span>
                     )}
                   </div>
+
+                    <button
+                      onClick={addEntry}
+                      disabled={
+                        !newDate || !newAmount || Number.isNaN(Number(newAmount))
+                      }
+                      className={cx(
+                        "h-11 rounded-xl px-4 inline-flex items-center justify-center gap-2 border transition w-full sm:w-auto",
+                        "border-white/20 text-white/90 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed"
+                      )}
+                    >
+                      <PlusCircle className="h-4 w-4" />
+                      {t("edgemodal_add")}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Entries toolbar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-white/10 bg-black/30 p-2">
-                  <div className="flex items-center gap-3">
+                <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-black/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-wrap items-center gap-3">
                     <label className="inline-flex items-center gap-2 text-sm">
                       <input
                         type="checkbox"
@@ -705,11 +678,11 @@ export default function EdgeModal({
                       placeholder={t("edgemodal_filter_notes")}
                       value={filterText}
                       onChange={(e) => setFilterText(e.target.value)}
-                      className="h-8 w-40"
+                      className="h-9 w-full sm:w-40 rounded-xl border-white/10 bg-zinc-900"
                     />
                     <button
                       onClick={() => setSortAsc((s) => !s)}
-                      className="h-8 w-8 flex items-center justify-center rounded-md border border-white/15 hover:bg-white/10"
+                      className="h-9 w-9 flex items-center justify-center rounded-xl border border-white/15 hover:bg-white/10"
                       title={
                         sortAsc
                           ? t("edgemodal_oldest_first")
@@ -759,7 +732,7 @@ export default function EdgeModal({
                     sortedFiltered.map((en) => (
                       <div
                         key={en.id}
-                        className="px-3 py-3 flex items-center justify-between hover:bg-white/[0.03]"
+                        className="px-3 py-3 flex flex-col gap-3 hover:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="flex items-center gap-3">
                           <input
@@ -790,8 +763,8 @@ export default function EdgeModal({
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <div className="font-semibold">
+                        <div className="flex items-center justify-between gap-3 sm:justify-end">
+                          <div className="font-semibold text-right">
                             {type === "Fuel"
                               ? `-${fmtMoney(
                                   en.original_amount ?? en.amount,
