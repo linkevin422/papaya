@@ -181,8 +181,9 @@ export default function DashboardPage() {
               <li key={f.id}>
                 <Link
                   href={`/flows/${f.id}`}
-                  className="group block rounded-[1.75rem] border border-white/10 bg-black/25 p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.04]"
+                  className="group relative block overflow-hidden rounded-[1.75rem] border border-amber-500/18 bg-[linear-gradient(180deg,rgba(255,214,102,0.08),rgba(0,0,0,0.18))] p-5 shadow-[0_0_0_1px_rgba(255,214,102,0.04),0_18px_40px_rgba(0,0,0,0.24)] transition hover:-translate-y-1 hover:border-amber-400/40 hover:bg-[linear-gradient(180deg,rgba(255,214,102,0.14),rgba(0,0,0,0.2))] hover:shadow-[0_0_0_1px_rgba(251,191,36,0.08),0_22px_48px_rgba(120,53,15,0.18)]"
                 >
+                  <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent opacity-70" />
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
@@ -190,22 +191,22 @@ export default function DashboardPage() {
                           className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${
                             f.privacy === "public"
                               ? "bg-emerald-500/12 text-emerald-300"
-                              : "bg-white/8 text-white/55"
+                              : "bg-amber-200/10 text-amber-100/85"
                           }`}
                         >
                           {f.privacy === "public" ? t("public") : t("private")}
                         </span>
                       </div>
-                      <p className="mt-4 truncate text-xl font-semibold tracking-tight text-white">
+                      <p className="mt-4 truncate text-xl font-semibold tracking-tight text-white transition group-hover:text-amber-50">
                         {f.name || t("untitled_flow")}
                       </p>
-                      <p className="mt-2 text-sm text-white/42">
+                      <p className="mt-2 text-sm text-amber-50/45 transition group-hover:text-amber-50/60">
                         {t("dashboard_flow_created_at")}:{" "}
                         {new Date(f.created_at).toLocaleString()}
                       </p>
                     </div>
 
-                    <div className="rounded-full border border-white/10 p-2 text-white/40 transition group-hover:text-white">
+                    <div className="rounded-full border border-amber-300/18 bg-amber-200/6 p-2 text-amber-100/55 transition group-hover:border-amber-300/35 group-hover:bg-amber-200/10 group-hover:text-amber-50">
                       <ArrowRight className="h-4 w-4" />
                     </div>
                   </div>

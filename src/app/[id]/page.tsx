@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Pencil, Loader2 } from "lucide-react";
 import { Dialog } from "@headlessui/react";
 import { useLanguage } from "@/context/LanguageProvider";
+import { PUBLIC_PAGES_ENABLED } from "@/lib/features";
 
 const supabase = createClient();
 const MAX_DESC_LEN = 200;
@@ -48,6 +49,10 @@ export default function PublicProfilePage() {
   useEffect(() => {
     let mounted = true;
     async function loadAll() {
+      if (!PUBLIC_PAGES_ENABLED) {
+        if (mounted) setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         // who is viewing?
@@ -97,6 +102,21 @@ export default function PublicProfilePage() {
       mounted = false;
     };
   }, [id]);
+
+  if (!PUBLIC_PAGES_ENABLED) {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-20 text-center">
+        <div className="rounded-3xl border border-white/10 bg-neutral-950/60 p-8">
+          <h1 className="text-3xl font-semibold tracking-tight text-white">
+            Public pages are currently offline
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-neutral-400">
+            The profile route is still in the codebase, but it is intentionally hidden for now.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   async function saveEdit() {
     if (!profile || !viewerId || profile.id !== viewerId) return;

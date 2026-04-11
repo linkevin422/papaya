@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase";
 import Link from "next/link";
+import { PUBLIC_PAGES_ENABLED } from "@/lib/features";
 import { ExternalLink, Pencil, Save, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/context/LanguageProvider";
 
@@ -220,17 +221,23 @@ export default function SettingsPage() {
               {t("settings_public_page_title")}
             </h2>
             <p className="mt-1 text-sm text-white/45">
-              {t("settings_public_page_copy")}
+              {PUBLIC_PAGES_ENABLED
+                ? t("settings_public_page_copy")
+                : t("settings_public_page_hidden_copy")}
             </p>
 
             <div className="mt-5 rounded-3xl border border-white/10 bg-black/25 p-4">
               <div className="text-xs uppercase tracking-[0.22em] text-white/35">
-                URL
+                {PUBLIC_PAGES_ENABLED ? "URL" : t("settings_public_page_status")}
               </div>
               <div className="mt-3 break-all text-sm text-white/72">
-                {profile.handle ? `papaya.im/${profile.handle}` : "papaya.im/your-handle"}
+                {PUBLIC_PAGES_ENABLED
+                  ? profile.handle
+                    ? `papaya.im/${profile.handle}`
+                    : "papaya.im/your-handle"
+                  : t("settings_public_page_hidden_status")}
               </div>
-              {profile.handle && (
+              {PUBLIC_PAGES_ENABLED && profile.handle && (
                 <Link
                   href={`/${profile.handle}`}
                   className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-white/75 transition hover:bg-white/[0.06] hover:text-white"

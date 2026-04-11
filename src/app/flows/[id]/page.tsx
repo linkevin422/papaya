@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase";
 import FlowCanvas from "./FlowCanvas";
@@ -13,9 +13,11 @@ import TimeframeSwitcher from "@/components/TimeframeSwitcher";
 import { useProfile } from "@/context/ProfileProvider";
 import { useLanguage } from "@/context/LanguageProvider";
 import { getLatestRates } from "@/lib/rates";
+import { exportPNG } from "@/lib/exporters";
 
 import {
   BarChart3,
+  Download,
   Pencil,
   Share2,
   Wallet,
@@ -70,6 +72,14 @@ const EDGE_COLOR: Record<string, string> = {
   Fuel: "#f97316",
 };
 
+const NODE_STYLE: Record<string, { color: string; icon: any }> = {
+  Pocket: { color: "#10b981", icon: Wallet },
+  Platform: { color: "#3b82f6", icon: Globe },
+  People: { color: "#f59e0b", icon: Users },
+  Portfolio: { color: "#8b5cf6", icon: Briefcase },
+  Other: { color: "#64748b", icon: HelpCircle },
+};
+
 const normalizeType = (t?: string) => (t || "").trim();
 const normalizeDir = (d?: string | null): "a->b" | "b->a" | "both" | "none" => {
   if (!d) return "a->b";
@@ -118,6 +128,13 @@ export default function FlowPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("monthly");
   const [showAmounts, setShowAmounts] = useState<boolean>(true);
   const [shareNoAmounts, setShareNoAmounts] = useState<boolean>(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportIncludeAmounts, setExportIncludeAmounts] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [exportShowAmountsOverride, setExportShowAmountsOverride] = useState<
+    boolean | null
+  >(null);
+  const exportTargetRef = useRef<HTMLDivElement | null>(null);
 
   const noAmountsParam = qs?.get("no_amounts") === "1";
 
@@ -127,7 +144,7 @@ export default function FlowPage() {
     });
   }, []);
 
-  const fetchFlow = async () => {
+  const fetchFlow = useCallback(async () => {
     setNotFound(false);
     const { data, error } = await supabase
       .from("flows")
@@ -150,17 +167,17 @@ export default function FlowPage() {
       setFlow(null);
       setNotFound(true);
     }
-  };
+  }, [urlParam]);
 
-  const fetchNodes = async (fid: string) => {
+  const fetchNodes = useCallback(async (fid: string) => {
     const { data } = await supabase
       .from("nodes")
       .select("*")
       .eq("flow_id", fid);
     if (data) setNodes(data);
-  };
+  }, []);
 
-  const fetchEdges = async (fid: string) => {
+  const fetchEdges = useCallback(async (fid: string) => {
     if (!profile?.master_currency) return;
     const masterCurrency = profile.master_currency;
 
@@ -268,17 +285,17 @@ export default function FlowPage() {
     setDaily(totals.daily);
     setMonthly(totals.monthly);
     setYearly(totals.yearly);
-  };
+  }, [profile?.master_currency]);
 
-  const refreshCanvas = async (fid: string) => {
+  const refreshCanvas = useCallback(async (fid: string) => {
     await Promise.all([fetchNodes(fid), fetchEdges(fid)]);
-  };
+  }, [fetchEdges, fetchNodes]);
 
   useEffect(() => {
     if (!urlParam) return;
     setLoading(true);
     fetchFlow().finally(() => setTimeout(() => setLoading(false), 400));
-  }, [urlParam]);
+  }, [fetchFlow, urlParam]);
 
   useEffect(() => {
     if (flow?.id) refreshCanvas(flow.id);
@@ -286,13 +303,13 @@ export default function FlowPage() {
       setNodes([]);
       setEdges([]);
     }
-  }, [flow?.id]);
+  }, [flow?.id, refreshCanvas]);
 
   useEffect(() => {
     if (flow?.id && Object.keys(rates).length > 0 && profile?.master_currency) {
       fetchEdges(flow.id);
     }
-  }, [flow?.id, rates, profile?.master_currency]);
+  }, [fetchEdges, flow?.id, rates, profile?.master_currency]);
 
   const isOwner = !!flow && !!viewerId && flow.user_id === viewerId;
   const isPublicViewer = !!flow && flow.privacy === "public" && !isOwner;
@@ -300,8 +317,44 @@ export default function FlowPage() {
   const canOpenDetails = isOwner || (isPublicViewer && publicMode >= 3);
 
   const showAmountsForViewer =
-    (!isPublicViewer && showAmounts) ||
+    (!isPublicViewer &&
+      (exportShowAmountsOverride === null
+        ? showAmounts
+        : exportShowAmountsOverride)) ||
     (isPublicViewer && publicMode >= 2 && !noAmountsParam);
+
+  const waitForNextPaint = () =>
+    new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+
+  const makeExportFilename = () => {
+    const base = (flow?.name || "flow")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return `${base || "flow"}-${viewMode}.png`;
+  };
+
+  const handleExportPNG = async () => {
+    if (!exportTargetRef.current) return;
+
+    setExporting(true);
+    setExportShowAmountsOverride(exportIncludeAmounts);
+    try {
+      await waitForNextPaint();
+      await exportPNG(exportTargetRef.current, {
+        filename: makeExportFilename(),
+      });
+      setExportOpen(false);
+    } catch (error) {
+      console.error("Flow export failed:", error);
+    } finally {
+      setExportShowAmountsOverride(null);
+      setExporting(false);
+    }
+  };
 
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
@@ -344,14 +397,6 @@ export default function FlowPage() {
       maximumFractionDigits: 2,
     }).format(n);
   }
-
-  const NODE_STYLE: Record<string, { color: string; icon: any }> = {
-    Pocket: { color: "#10b981", icon: Wallet },
-    Platform: { color: "#3b82f6", icon: Globe },
-    People: { color: "#f59e0b", icon: Users },
-    Portfolio: { color: "#8b5cf6", icon: Briefcase },
-    Other: { color: "#64748b", icon: HelpCircle },
-  };
 
   const rfNodes = useMemo(
     () =>
@@ -462,9 +507,6 @@ export default function FlowPage() {
     viewMode,
     showAmountsForViewer,
     profile?.master_currency,
-    daily,
-    monthly,
-    yearly,
     t,
   ]);
 
@@ -619,6 +661,16 @@ export default function FlowPage() {
                               {t("flowpage_showAmounts")}
                             </label>
                             <button
+                              onClick={() => {
+                                setExportIncludeAmounts(showAmounts);
+                                setExportOpen(true);
+                              }}
+                              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[1rem] border border-white/10 bg-white/[0.03] px-5 text-sm font-medium text-white/80 transition hover:bg-white/[0.08]"
+                            >
+                              <Download className="h-4 w-4" />
+                              {t("flowpage_exportPng")}
+                            </button>
+                            <button
                               onClick={() => setVisibilityOpen(true)}
                               className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[1rem] border border-white/10 bg-white/[0.03] px-5 text-sm font-medium text-white/80 transition hover:bg-white/[0.08]"
                             >
@@ -764,7 +816,10 @@ export default function FlowPage() {
         
         {/* Canvas */}
         <div className="mx-auto max-w-7xl px-3 sm:px-4 pb-4">
-          <div className="rounded-[1.75rem] border border-white/10 bg-black/30 p-2 sm:p-3">
+          <div
+            ref={exportTargetRef}
+            className="rounded-[1.75rem] border border-white/10 bg-black/30 p-2 sm:p-3"
+          >
             <FlowCanvas
               flowId={flow?.id || urlParam}
               nodes={rfNodes}
@@ -785,6 +840,58 @@ export default function FlowPage() {
             />
           </div>
         </div>
+
+        <Dialog
+          open={exportOpen}
+          onClose={() => !exporting && setExportOpen(false)}
+          className="fixed inset-0 z-50"
+        >
+          <div className="fixed inset-0 bg-black/70" />
+          <div className="fixed inset-0 flex items-center justify-center p-2 sm:p-4">
+            <Dialog.Panel className="w-full max-w-md rounded-xl border border-white/10 bg-zinc-950 p-5 text-white sm:rounded-2xl sm:p-6">
+              <Dialog.Title className="text-lg font-semibold">
+                {t("flowpage_exportTitle")}
+              </Dialog.Title>
+              <p className="mt-2 text-sm text-white/55">
+                {t("flowpage_exportCopy")}
+              </p>
+
+              <div className="mt-5 rounded-2xl border border-white/10 bg-black/25 p-4">
+                <label className="inline-flex items-center gap-3 text-sm text-white/80">
+                  <input
+                    type="checkbox"
+                    className="accent-white"
+                    checked={exportIncludeAmounts}
+                    onChange={(e) => setExportIncludeAmounts(e.target.checked)}
+                    disabled={exporting}
+                  />
+                  {t("flowpage_exportIncludeAmounts")}
+                </label>
+                <p className="mt-2 text-xs text-white/45">
+                  {t("flowpage_exportFormatHint")}
+                </p>
+              </div>
+
+              <div className="mt-6 flex justify-end gap-2">
+                <button
+                  onClick={() => setExportOpen(false)}
+                  className="rounded-md border border-white/15 px-3 py-2 text-sm text-white/75"
+                  disabled={exporting}
+                >
+                  {t("flowpage_cancel")}
+                </button>
+                <button
+                  onClick={handleExportPNG}
+                  className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-70"
+                  disabled={exporting}
+                >
+                  <Download className="h-4 w-4" />
+                  {exporting ? t("flowpage_exporting") : t("flowpage_exportNow")}
+                </button>
+              </div>
+            </Dialog.Panel>
+          </div>
+        </Dialog>
 
         {/* Add Node Modal */}
         <Dialog

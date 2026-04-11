@@ -14,6 +14,7 @@ import {
 import { createClient } from "@/lib/supabase";
 import { useLanguage } from "@/context/LanguageProvider";
 import { useProfile } from "@/context/ProfileProvider";
+import { PUBLIC_PAGES_ENABLED } from "@/lib/features";
 import { MAX_FLOWS } from "@/lib/limits";
 
 type Flow = {
@@ -125,13 +126,15 @@ export default function Home() {
                   <Plus className="h-4 w-4" />
                   {t("new_flow")}
                 </Link>
-                <Link
-                  href={publicPageHref}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-3 text-sm text-white/75 transition hover:bg-white/[0.06] hover:text-white"
-                >
-                  <Globe2 className="h-4 w-4" />
-                  {t("home_open_public_page")}
-                </Link>
+                {PUBLIC_PAGES_ENABLED && (
+                  <Link
+                    href={publicPageHref}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-3 text-sm text-white/75 transition hover:bg-white/[0.06] hover:text-white"
+                  >
+                    <Globe2 className="h-4 w-4" />
+                    {t("home_open_public_page")}
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -192,25 +195,28 @@ export default function Home() {
                     <Link
                       key={flow.id}
                       href={`/flows/${flow.id}`}
-                      className="group rounded-[1.75rem] border border-white/10 bg-black/25 p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.04]"
+                      className="group relative overflow-hidden rounded-[1.75rem] border border-amber-500/18 bg-[linear-gradient(180deg,rgba(255,214,102,0.08),rgba(0,0,0,0.18))] p-5 shadow-[0_0_0_1px_rgba(255,214,102,0.04),0_18px_40px_rgba(0,0,0,0.24)] transition hover:-translate-y-1 hover:border-amber-400/40 hover:bg-[linear-gradient(180deg,rgba(255,214,102,0.14),rgba(0,0,0,0.2))] hover:shadow-[0_0_0_1px_rgba(251,191,36,0.08),0_22px_48px_rgba(120,53,15,0.18)]"
                     >
+                      <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent opacity-70" />
                       <div className="flex items-center justify-between gap-3">
                         <span
                           className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
                             flow.privacy === "public"
                               ? "bg-emerald-500/12 text-emerald-300"
-                              : "bg-white/8 text-white/55"
+                              : "bg-amber-200/10 text-amber-100/85"
                           }`}
                         >
                           {flow.privacy === "public" ? t("public") : t("private")}
                         </span>
-                        <ArrowRight className="h-4 w-4 text-white/35 transition group-hover:text-white" />
+                        <div className="rounded-full border border-amber-300/18 bg-amber-200/6 p-2 text-amber-100/55 transition group-hover:border-amber-300/35 group-hover:bg-amber-200/10 group-hover:text-amber-50">
+                          <ArrowRight className="h-4 w-4" />
+                        </div>
                       </div>
                       <div className="mt-8">
-                        <div className="text-xl font-semibold tracking-tight text-white">
+                        <div className="text-xl font-semibold tracking-tight text-white transition group-hover:text-amber-50">
                           {flow.name || t("untitled_flow")}
                         </div>
-                        <div className="mt-2 text-sm text-white/42">
+                        <div className="mt-2 text-sm text-amber-50/45 transition group-hover:text-amber-50/60">
                           {new Date(flow.created_at).toLocaleString()}
                         </div>
                       </div>
@@ -262,16 +268,18 @@ export default function Home() {
                     </div>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <Link
-                    href={publicPageHref}
-                    className="flex items-center justify-between rounded-3xl border border-white/10 bg-black/20 px-4 py-4 text-sm text-white/75 transition hover:bg-white/[0.05] hover:text-white"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Globe2 className="h-4 w-4" />
-                      {t("home_action_public_page")}
-                    </div>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  {PUBLIC_PAGES_ENABLED && (
+                    <Link
+                      href={publicPageHref}
+                      className="flex items-center justify-between rounded-3xl border border-white/10 bg-black/20 px-4 py-4 text-sm text-white/75 transition hover:bg-white/[0.05] hover:text-white"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Globe2 className="h-4 w-4" />
+                        {t("home_action_public_page")}
+                      </div>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
                 </div>
               </section>
 

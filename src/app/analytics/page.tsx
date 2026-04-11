@@ -6,12 +6,14 @@ import { useProfile } from "@/context/ProfileProvider";
 import { useLanguage } from "@/context/LanguageProvider";
 import { getLatestRates } from "@/lib/rates";
 import { convertAmount } from "@/lib/math";
+import { exportExcelWorkbook } from "@/lib/exporters";
 import {
   ArrowDownLeft,
   ArrowUpRight,
   ChartColumn,
   CircleDollarSign,
   Coins,
+  Download,
   Globe2,
   Landmark,
   TrendingUp,
@@ -142,6 +144,14 @@ function monthDate(date: Date, lang: string) {
 function clampPercent(value: number, total: number) {
   if (!total) return 0;
   return Math.max(6, Math.round((value / total) * 100));
+}
+
+function slugifyFilename(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 export default function AnalyticsPage() {
@@ -679,6 +689,74 @@ export default function AnalyticsPage() {
     }
   };
 
+  const handleExportExcel = () => {
+    const filenameBase = slugifyFilename(flowName || "analytics");
+    const summaryRows = [
+      { metric: t("analytics_flow"), value: flowName },
+      { metric: t("analytics_range_label"), value: `${dateStart ?? t("analytics_range_max")} - ${dateEnd}` },
+      { metric: t("analytics_currency"), value: currency },
+      { metric: t("analytics_tab_label"), value: tab === "pockets" ? t("analytics_tab_pockets") : t("analytics_tab_all") },
+      { metric: t("analytics_received"), value: totals.inflow },
+      { metric: t("analytics_sent"), value: totals.outflow },
+      { metric: t("analytics_net"), value: totals.net },
+      { metric: t("analytics_average_net"), value: averageNet },
+      { metric: t("analytics_active_nodes"), value: activeNodeCount },
+      { metric: t("analytics_entry_count"), value: totalEntries },
+    ];
+
+    const nodeRows = sortedRows.map((row) => ({
+      node: row.name,
+      type: row.type,
+      inflow: Number(row.inflow.toFixed(2)),
+      outflow: Number(row.outflow.toFixed(2)),
+      net: Number(row.net.toFixed(2)),
+      entries: row.entry_count,
+    }));
+
+    const timelineRows = timeline.map((point) => ({
+      label: point.label,
+      inflow: Number(point.inflow.toFixed(2)),
+      outflow: Number(point.outflow.toFixed(2)),
+      net: Number(point.net.toFixed(2)),
+    }));
+
+    exportExcelWorkbook(
+      [
+        {
+          name: "Summary",
+          columns: [
+            { key: "metric", label: "Metric" },
+            { key: "value", label: "Value" },
+          ],
+          rows: summaryRows,
+        },
+        {
+          name: "Nodes",
+          columns: [
+            { key: "node", label: t("analytics_col_node") },
+            { key: "type", label: t("analytics_col_type") },
+            { key: "inflow", label: t("analytics_col_inflow") },
+            { key: "outflow", label: t("analytics_col_outflow") },
+            { key: "net", label: t("analytics_col_net") },
+            { key: "entries", label: t("analytics_col_entries") },
+          ],
+          rows: nodeRows,
+        },
+        {
+          name: "Timeline",
+          columns: [
+            { key: "label", label: t("analytics_timeline_label") },
+            { key: "inflow", label: t("analytics_col_inflow") },
+            { key: "outflow", label: t("analytics_col_outflow") },
+            { key: "net", label: t("analytics_col_net") },
+          ],
+          rows: timelineRows,
+        },
+      ],
+      `${filenameBase || "analytics"}-analytics.xls`
+    );
+  };
+
   if (!sessionReady) {
     return (
       <div className="mx-auto max-w-7xl p-4 md:p-8">
@@ -763,6 +841,15 @@ export default function AnalyticsPage() {
                   ))}
                 </select>
               </div>
+
+              <button
+                onClick={handleExportExcel}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 text-sm text-white/80 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!flowId || loading}
+              >
+                <Download className="h-4 w-4" />
+                {t("analytics_export_excel")}
+              </button>
             </div>
 
             <div className="flex flex-wrap gap-2">

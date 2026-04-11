@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useProfile } from "@/context/ProfileProvider";
 import { useLanguage } from "@/context/LanguageProvider";
 import { createClient } from "@/lib/supabase";
+import { PUBLIC_PAGES_ENABLED } from "@/lib/features";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Copy, ExternalLink, LayoutDashboard, LineChart, Menu, X } from "lucide-react";
 
@@ -178,23 +179,25 @@ export default function Header() {
                         </div>
                       </div>
 
-                      <div className="py-2">
-                        <Link
-                          href={publicPageHref}
-                          onClick={() => setProfileMenuOpen(false)}
-                          className="flex items-center justify-between rounded-xl px-3 py-2 text-sm text-white/78 transition hover:bg-white/[0.06] hover:text-white"
-                        >
-                          <span>公開頁面</span>
-                          <ExternalLink className="h-4 w-4" />
-                        </Link>
-                        <button
-                          onClick={handleCopyPublicUrl}
-                          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm text-white/78 transition hover:bg-white/[0.06] hover:text-white"
-                        >
-                          <span>{copied ? "已複製連結" : "複製公開連結"}</span>
-                          <Copy className="h-4 w-4" />
-                        </button>
-                      </div>
+                      {PUBLIC_PAGES_ENABLED && (
+                        <div className="py-2">
+                          <Link
+                            href={publicPageHref}
+                            onClick={() => setProfileMenuOpen(false)}
+                            className="flex items-center justify-between rounded-xl px-3 py-2 text-sm text-white/78 transition hover:bg-white/[0.06] hover:text-white"
+                          >
+                            <span>公開頁面</span>
+                            <ExternalLink className="h-4 w-4" />
+                          </Link>
+                          <button
+                            onClick={handleCopyPublicUrl}
+                            className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm text-white/78 transition hover:bg-white/[0.06] hover:text-white"
+                          >
+                            <span>{copied ? "已複製連結" : "複製公開連結"}</span>
+                            <Copy className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
 
                       <div className="border-t border-white/10 pt-2">
                         <button
@@ -279,7 +282,7 @@ export default function Header() {
               </div>
             </div>
 
-            {profile?.handle && (
+            {PUBLIC_PAGES_ENABLED && profile?.handle && (
               <div>
                 <p className="mb-3 text-[11px] uppercase tracking-[0.24em] text-white/35">
                   Public Page
